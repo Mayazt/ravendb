@@ -1,0 +1,79 @@
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+    id 'scala'
+}
+
+group = 'net.ravendb'
+version = '1.0.0-SNAPSHOT'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_11
+    targetCompatibility = JavaVersion.VERSION_11
+    withSourcesJar()
+    withJavadocJar()
+}
+
+ext {
+    scalaVersion = '2.13'
+    scalaPatchVersion = '2.13.12'
+    akkaVersion = '2.6.21'
+    ravendbVersion = '5.4.5'
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    api "com.typesafe.akka:akka-persistence_${scalaVersion}:${akkaVersion}"
+    api "com.typesafe.akka:akka-persistence-query_${scalaVersion}:${akkaVersion}"
+    api "com.typesafe.akka:akka-stream_${scalaVersion}:${akkaVersion}"
+    api "net.ravendb:ravendb:${ravendbVersion}"
+
+    implementation "com.typesafe.akka:akka-actor_${scalaVersion}:${akkaVersion}"
+    implementation "com.typesafe:config:1.4.3"
+    implementation "org.slf4j:slf4j-api:1.7.36"
+
+    compileOnly "org.scala-lang:scala-library:${scalaPatchVersion}"
+
+    testImplementation "com.typesafe.akka:akka-persistence-tck_${scalaVersion}:${akkaVersion}"
+    testImplementation "com.typesafe.akka:akka-testkit_${scalaVersion}:${akkaVersion}"
+    testImplementation "com.typesafe.akka:akka-stream-testkit_${scalaVersion}:${akkaVersion}"
+    testImplementation "com.typesafe.akka:akka-slf4j_${scalaVersion}:${akkaVersion}"
+    testImplementation "org.scala-lang:scala-library:${scalaPatchVersion}"
+    testImplementation "org.junit.jupiter:junit-jupiter:5.10.1"
+    testImplementation "org.assertj:assertj-core:3.25.1"
+    testImplementation "ch.qos.logback:logback-classic:1.2.12"
+    testImplementation "org.awaitility:awaitility:4.2.0"
+}
+
+test {
+    useJUnitPlatform()
+    systemProperty 'ravendb.test.url', System.getProperty('ravendb.test.url', 'http://127.0.0.1:8080')
+    systemProperty 'ravendb.test.database', System.getProperty('ravendb.test.database', 'AkkaPersistenceTest')
+
+    testLogging {
+        events "passed", "skipped", "failed"
+        showStandardStreams = true
+    }
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            from components.java
+            pom {
+                name = 'Akka Persistence RavenDB'
+                description = 'Akka Persistence plugin for RavenDB'
+                url = 'https://github.com/ravendb/akka-persistence-ravendb-jvm'
+                licenses {
+                    license {
+                        name = 'MIT License'
+                        url = 'https://opensource.org/licenses/MIT'
+                    }
+                }
+            }
+        }
+    }
+}
